@@ -1,57 +1,68 @@
-import { useEffect, useState } from "react";
+<header className="header">
+  <h1>My Book Tracker</h1>
+</header>
+import { useState } from "react";
 
-const API_URL = "http://localhost:5000/api/books";
-
-function App() {
-  const [books, setBooks] = useState([]);
+export default function BookForm({ onAdd }) {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
+  const [coverUrl, setCoverUrl] = useState("");
 
-  useEffect(() => {
-    fetch(API_URL)
-      .then(res => res.json())
-      .then(data => setBooks(data));
-  }, []);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!title || !author) {
+      alert("Enter both title and author");
+      return;
+    }
 
-  const addBook = async () => {
-    if (!title || !author) return;
+    await onAdd({ title, author, coverUrl });
 
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, author })
-    });
-
-    const newBook = await res.json();
-    setBooks([...books, newBook]);
     setTitle("");
     setAuthor("");
+    setCoverUrl("");
   };
 
   return (
-    <div style={{ padding: 20 }}>
-      <h1>Book Tracker</h1>
-
+     <form className="book-form" onSubmit={handleSubmit}>
       <input
-        value={title}
-        onChange={e => setTitle(e.target.value)}
+        type="text"
         placeholder="Book Title"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
       />
-      <input
-        value={author}
-        onChange={e => setAuthor(e.target.value)}
-        placeholder="Book Author"
-      />
-      <button onClick={addBook}>Add book</button>
 
-      <ul>
-        {books.map(book => (
-          <li key={book.id}>{book.title} -- {book.author}</li>
-        ))}
-      </ul>
+      <input
+        type="text"
+        placeholder="Author Name"
+        value={author}
+        onChange={(e) => setAuthor(e.target.value)}
+      />
+
+      <input
+        type="text"
+        placeholder="Cover Image URL (optional)"
+        value={coverUrl}
+        onChange={(e) => setCoverUrl(e.target.value)}
+      />
+
+      <button type="submit">Add Book</button>
+    </form>
+  );
+}
+function BookList({ books }) {
+  return (
+    <div className="book-grid">
+      {books.map((book) => (
+        <div key={book._id} className="book-card">
+          {book.coverUrl && (
+            <img src={book.coverUrl} alt={book.title} className="book-cover" />
+          )}
+          <h3>{book.title}</h3>
+          <p>{book.author}</p>
+        </div>
+      ))}
     </div>
   );
 }
 
-export default App;
 

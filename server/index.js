@@ -38,4 +38,13 @@ app.post("/api/books", (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
+if (!title.trim() || !author.trim()) {
+  alert("Please enter both title and author");
+  return;
+}
+const addBook = async () => {
+  await fetch("/add", );
+  fetchBooks();  // re-load list
+}
+
 
